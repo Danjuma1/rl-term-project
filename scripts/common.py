@@ -1,4 +1,4 @@
-import os, sys, pickle, yaml
+import os, sys, yaml
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
@@ -14,5 +14,8 @@ def outdir(smoke, sub):
     os.makedirs(d, exist_ok=True)
     return d
 
-def slim(res):  # keep only what analysis needs
-    return {k: v for k, v in res.items()}
+
+def run_kwargs(cfg):
+    """Keyword arguments shared by every training run (single source: config/config.yaml)."""
+    return dict(budget=cfg["budget_steps"], eval_every=cfg["eval_every"], gamma=cfg["gamma"], env_id=cfg["env_id"],
+                max_episode_steps=cfg["max_episode_steps"])

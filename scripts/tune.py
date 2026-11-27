@@ -3,15 +3,15 @@ for every (method, epsilon). Objective = area under the greedy-evaluation curve 
 evaluation points, separate env instance). Online-return AUC is also logged for the sensitivity analysis."""
 import argparse, itertools, pickle, os
 from multiprocessing import Pool
-from common import load_cfg, outdir
+from common import load_cfg, outdir, run_kwargs
 from cliffrl.runner import run
-from cliffrl.metrics import online_auc
+from cliffrl.metrics import online_auc, final_greedy
 
 def job(a):
     m, e, al, s, cfg = a
-    r = run(m, al, e, s, cfg["budget_steps"], cfg["eval_every"], cfg["gamma"], cfg["env_id"])
+    r = run(m, al, e, s, **run_kwargs(cfg))
     return dict(method=m, eps=e, alpha=al, seed=s, auc=online_auc(r, cfg["budget_steps"]), greedy_auc=float(r["ev_return"].mean()),
-                final_greedy=float(r["ev_return"][-5:].mean()))
+                final_greedy=final_greedy(r, cfg["final_eval_window"]))
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--smoke", action="store_true"); ap.add_argument("--workers", type=int, default=os.cpu_count())

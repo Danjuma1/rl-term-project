@@ -11,3 +11,8 @@ thresholds:
   safe_return: -17      # greedy return of the safe path
   optimal_return: -13
 alpha_sensitivity_eps: 0.1
+max_episode_steps: 200  # TimeLimit added to CliffWalking-v0 (registry default has none); truncation still bootstraps
+final_eval_window: 5    # final greedy score = mean of the last k greedy evaluations
+late_fraction: 0.2      # "late training" window for final online return and the fall-model check
+bootstrap_resamples: 10000   # percentile bootstrap for 95% CIs (tables); 2000 for per-point curve bands
+curve_bootstrap_resamples: 2000
