@@ -20,13 +20,25 @@ Note: `CliffWalking-v0` is the only registered version in Gymnasium 1.1.1 and ha
 | **Smoke test** (2 seeds, 3k steps, small grid; < 1 min) | `PYTHON=python ./scripts/smoke_test.sh` |
 | Tuning (tuning seeds 1000–1004) → `results/tune/` | `python scripts/tune.py` |
 | Final runs (seeds 0–29) → `results/raw/runs.pkl` | `python scripts/run_experiments.py` |
-| All figures (`figures/*.pdf`) and tables (`tables/*.csv`) | `ALSO_PNG=1 python scripts/analyze.py` |
+| All figures (`figures/*.pdf`, plus `.svg`/`.png` with `ALSO_PNG=1`) and all tables | `ALSO_PNG=1 python scripts/analyze.py` |
+| Tables III, IV, A1 + per-seed scores (`tables/*.csv`) only | `python scripts/analyze.py --only tables` |
+| Fig. 1 learning curves | `ALSO_PNG=1 python scripts/analyze.py --only fig1` |
+| Fig. 2 final-performance distributions | `ALSO_PNG=1 python scripts/analyze.py --only fig2` |
+| Fig. 3 ε-sensitivity | `ALSO_PNG=1 python scripts/analyze.py --only fig3` |
+| Fig. 4 behaviour (visitation + greedy policy) | `ALSO_PNG=1 python scripts/analyze.py --only fig4` |
+| Fig. 5 α-sensitivity and path types | `ALSO_PNG=1 python scripts/analyze.py --only fig5` |
+| Fig. 6 online curves at smallest/largest ε | `ALSO_PNG=1 python scripts/analyze.py --only fig6` |
+| Fall-model check (`tables/falls_per_episode_vs_theory.csv`) | `python scripts/analyze.py --only falls` |
 | Paper (`paper/paper.pdf`, `paper/paper.docx`) | `python scripts/build_paper.py` |
 
 Figure/table map: Fig. 1 `fig1_learning_curves`, Fig. 2 `fig2_final_distributions`, Fig. 3 `fig3_epsilon_sensitivity`,
 Fig. 4 `fig4_behaviour`, Fig. 5 `fig5_alpha_and_path_type`, Fig. 6 `fig6_online_curves_extreme_eps`;
 Table III `tables/main_results.csv`, Table IV / A1 `tables/stat_tests.csv`, per-seed scores `tables/per_seed_metrics.csv`,
-fall model check `tables/falls_per_episode_vs_theory.csv`. Hyper-parameters: `config/config.yaml` (selected α in `results/tune/best_alpha.csv`).
+fall model check `tables/falls_per_episode_vs_theory.csv`. Tables I, II and V are written from these files by `scripts/paper_content.py` during the paper build.
+All hyper-parameters and protocol settings (budget, ε levels, α grid, seeds, 200-step limit, evaluation window, bootstrap size) are in `config/config.yaml`; selected α in `results/tune/best_alpha.csv`.
+
+## Seeding
+Each run seeds Python `random`, NumPy (global state and a per-run `numpy.random.Generator`) and the environment (`env.reset(seed)`; the separate evaluation environment uses `seed + 10**6`). Report seeds 0–29, tuning seeds 1000–1004.
 
 ## Layout
 `src/cliffrl/` agents, DP (value iteration), runner, metrics, stats · `scripts/` pipeline · `tests/` unit tests · `results/raw/` raw per-seed logs (every episode of every run).
@@ -37,4 +49,5 @@ All agents share ε-greedy behaviour (constant ε) and the update Q ← Q + α(y
 Statistics: bootstrap 95% CI, Kruskal–Wallis, Mann–Whitney U + Holm correction, Cliff's δ and Cohen's d.
 
 ## Credits
-Own implementations; Gymnasium (Towers et al., 2024), NumPy, SciPy, Matplotlib, pandas. AI-use: see the disclosure in the paper.
+All agent, DP and statistics code is our own; no third-party RL code is used. Libraries: Gymnasium (environment), NumPy, SciPy (statistical tests), Matplotlib, pandas, PyYAML, pytest, reportlab + svglib and python-docx (paper build).
+AI-use: Claude (Anthropic) was used as an assistant tool; see the disclosure in the paper.

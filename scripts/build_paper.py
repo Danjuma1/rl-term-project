@@ -5,7 +5,7 @@ import paper_content as C
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import inch
 from reportlab.lib.styles import ParagraphStyle
-from reportlab.lib.enums import TA_JUSTIFY, TA_CENTER
+from reportlab.lib.enums import TA_JUSTIFY, TA_CENTER, TA_LEFT
 from reportlab.lib import colors
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
@@ -26,7 +26,7 @@ h1 = ParagraphStyle("h1", fontName="TNR", fontSize=10, leading=12, alignment=TA_
 h2 = ParagraphStyle("h2", fontName="TNR-I", fontSize=10, leading=12, spaceBefore=4, spaceAfter=2)
 cap = ParagraphStyle("cap", fontName="TNR", fontSize=8, leading=9.3, alignment=TA_JUSTIFY, spaceAfter=5)
 tcap = ParagraphStyle("tcap", fontName="TNR", fontSize=8, leading=9.3, alignment=TA_CENTER, spaceBefore=3, spaceAfter=2)
-ref = ParagraphStyle("ref", fontName="TNR", fontSize=8, leading=9.2, alignment=TA_JUSTIFY, leftIndent=16, firstLineIndent=-16, spaceAfter=1.5)
+ref = ParagraphStyle("ref", fontName="TNR", fontSize=8, leading=9.2, alignment=TA_LEFT, leftIndent=16, firstLineIndent=-16, spaceAfter=1.5)
 absst = ParagraphStyle("abs", fontName="TNR-B", fontSize=9, leading=10.3, alignment=TA_JUSTIFY, spaceAfter=3)
 titst = ParagraphStyle("tit", fontName="TNR", fontSize=17, leading=20, alignment=TA_CENTER, spaceAfter=5)
 aut = ParagraphStyle("aut", fontName="TNR", fontSize=10, leading=12, alignment=TA_CENTER)
@@ -84,7 +84,9 @@ def build_pdf(B, out):
         elif t == "table": S.append(KeepTogether([Paragraph(b["cap"], tcap), mk_table(b), Spacer(1, 5)]))
         elif t == "refs":
             S.append(Paragraph("References", h1))
-            for i, r in enumerate(C.REFS, 1): S.append(Paragraph(f"[{i}] {r}", ref))
+            for i, (r, url) in enumerate(C.ordered_refs(), 1):
+                link = f" [Online]. Available: <a href=\"{url}\" color=\"#1a4f9c\">{url}</a>" if url else ""
+                S.append(Paragraph(f"[{i}] {r}{link}", ref))
     doc.build(S)
 
 # ------------------------------------------------------------------ DOCX
@@ -121,6 +123,14 @@ def build_docx(B, out):
     para(C.TITLE, WD_ALIGN_PARAGRAPH.CENTER, 17, indent=False, after=5); para(C.AUTHOR, WD_ALIGN_PARAGRAPH.CENTER, 10, indent=False, after=6)
     s2 = d.add_section(WD_SECTION.CONTINUOUS); cols = OxmlElement("w:cols"); cols.set(qn("w:num"), "2"); cols.set(qn("w:space"), "360"); s2._sectPr.append(cols)
     para("<i>Abstract</i>—" + C.ABSTRACT, size=9, bold=True, indent=False); para("<i>Index Terms</i>—" + C.KEYWORDS, size=8.5, bold=True, indent=False)
+    def hyperlink(par, url, size):
+        """Clickable external hyperlink run (python-docx has no high-level API for this)."""
+        rid = par.part.relate_to(url, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink", is_external=True)
+        h = OxmlElement("w:hyperlink"); h.set(qn("r:id"), rid)
+        r = OxmlElement("w:r"); rpr = OxmlElement("w:rPr")
+        for tag, val in (("w:color", "1A4F9C"), ("w:u", "single"), ("w:sz", str(int(size * 2)))):
+            e = OxmlElement(tag); e.set(qn("w:val"), val); rpr.append(e)
+        t = OxmlElement("w:t"); t.text = url; r.append(rpr); r.append(t); h.append(r); par._p.append(h)
     def table(b):
         c = d.add_paragraph(); c.alignment = WD_ALIGN_PARAGRAPH.CENTER; runs(c, b["cap"], 8); c.paragraph_format.space_after = Pt(1)
         t = d.add_table(rows=1, cols=len(b["head"])); t.style = "Table Grid"
@@ -143,8 +153,10 @@ def build_docx(B, out):
         elif t == "table": table(b)
         elif t == "refs":
             p = para("References", WD_ALIGN_PARAGRAPH.CENTER, indent=False); p.paragraph_format.space_before = Pt(7)
-            for i, r in enumerate(C.REFS, 1):
-                q = para(f"[{i}] {r}", size=8, indent=False, after=1.5); q.paragraph_format.left_indent = Pt(16); q.paragraph_format.first_line_indent = Pt(-16)
+            for i, (r, url) in enumerate(C.ordered_refs(), 1):
+                q = para(f"[{i}] {r}" + (" [Online]. Available: " if url else ""), size=8, indent=False, after=1.5)
+                q.paragraph_format.left_indent = Pt(16); q.paragraph_format.first_line_indent = Pt(-16)
+                if url: hyperlink(q, url, 8)
     d.save(out)
 
 if __name__ == "__main__":
