@@ -50,4 +50,5 @@ Statistics: bootstrap 95% CI, Kruskal–Wallis, Mann–Whitney U + Holm correcti
 
 ## Credits
 All agent, DP and statistics code is our own; no third-party RL code is used. Libraries: Gymnasium (environment), NumPy, SciPy (statistical tests), Matplotlib, pandas, PyYAML, pytest, reportlab + svglib and python-docx (paper build).
+Repository: https://github.com/Danjuma1/rl-term-project
 AI-use: Claude (Anthropic) was used as an assistant tool; see the disclosure in the paper.

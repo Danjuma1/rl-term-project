@@ -100,7 +100,7 @@ def build_docx(B, out):
     d = Document(); sec = d.sections[0]; sec.page_width, sec.page_height = Cm(21.0), Cm(29.7)
     sec.left_margin = sec.right_margin = Inches(0.62); sec.top_margin = Inches(0.75); sec.bottom_margin = Inches(0.8)
     st = d.styles["Normal"]; st.font.name = "Times New Roman"; st.font.size = Pt(10); st.element.rPr.rFonts.set(qn("w:eastAsia"), "Times New Roman")
-    tok = re.compile(r"<(/?)(b|i|sub|super|font[^>]*)>")
+    tok = re.compile(r"<(/?)(b|i|sub|super|font[^>]*|a[^>]*|a)>")
     def runs(par, text, size=None, bold=False):
         text = text.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
         state = dict(b=bold, i=False, sub=False, sup=False); pos = 0

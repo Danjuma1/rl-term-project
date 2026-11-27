@@ -5,7 +5,7 @@ from common import ROOT
 
 TITLE = "Safety versus Optimality in Tabular TD Control: Q-learning, SARSA and Expected SARSA on CliffWalking under Varying Exploration"
 AUTHOR = "AKOREDE, Habeebullah Adewole (P25EGCP8046) — COEN874 Reinforcement Learning, Term Project 2026"
-REPO = "[repository URL to be inserted before submission]"
+REPO = "<a href=\"https://github.com/Danjuma1/rl-term-project\" color=\"#1a4f9c\">https://github.com/Danjuma1/rl-term-project</a>"
 
 ABSTRACT = ("Tabular temporal-difference (TD) control methods differ only in their bootstrap target, yet this single choice changes "
  "both what is learned and how safely it is learned. We compare Q-learning, SARSA and Expected SARSA on the Gymnasium CliffWalking-v0 task, "
