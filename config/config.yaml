@@ -1,0 +1,13 @@
+env_id: CliffWalking-v0
+gamma: 1.0              # undiscounted episodic task
+budget_steps: 50000     # environment steps per run (identical for all methods)
+eval_every: 500         # greedy evaluation every N training steps (separate env instance)
+methods: [qlearning, sarsa, expected_sarsa]
+epsilons: [0.01, 0.05, 0.1, 0.2, 0.3]   # independent variable (constant exploration rate)
+alpha_grid: [0.01, 0.02, 0.05, 0.1, 0.2, 0.4, 0.7, 1.0]  # identical grid for every method
+tune_seeds: [1000, 1001, 1002, 1003, 1004]   # disjoint from report seeds
+report_seeds: 30        # seeds 0..29
+thresholds:
+  safe_return: -17      # greedy return of the safe path
+  optimal_return: -13
+alpha_sensitivity_eps: 0.1

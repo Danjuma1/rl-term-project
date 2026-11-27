@@ -1,0 +1,11 @@
+# Pinned versions used for the reported results (Python 3.9.6)
+gymnasium==1.1.1
+numpy==2.0.2
+scipy==1.13.1
+matplotlib==3.9.4
+pandas==2.3.3
+pyyaml==6.0.3
+pytest==8.4.2
+python-docx==1.2.0
+reportlab==4.2.5
+svglib==1.5.1

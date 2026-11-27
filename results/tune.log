@@ -1,0 +1,16 @@
+        method  eps  alpha  greedy_auc
+expected_sarsa 0.01    1.0     -20.550
+expected_sarsa 0.05    1.0     -20.180
+expected_sarsa 0.10    1.0     -19.810
+expected_sarsa 0.20    1.0     -23.186
+expected_sarsa 0.30    1.0     -24.682
+     qlearning 0.01    1.0     -17.488
+     qlearning 0.05    1.0     -17.114
+     qlearning 0.10    1.0     -17.862
+     qlearning 0.20    1.0     -18.610
+     qlearning 0.30    1.0     -18.610
+         sarsa 0.01    0.7     -34.862
+         sarsa 0.05    0.4     -42.250
+         sarsa 0.10    0.2     -46.322
+         sarsa 0.20    0.2     -54.702
+         sarsa 0.30    0.2     -74.832
